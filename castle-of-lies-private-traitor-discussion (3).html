@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17131f"><meta name="description" content="One Night of the Traitors – Castle of Lies">
+<link rel="manifest" href="manifest.webmanifest"><title>Castle of Lies</title>
+<style>
+:root{color-scheme:dark;--gold:#d9b66e;--muted:#b9b2c4;--line:#383142;--panel:#201b2a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#302338 0,#100e16 55%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f8f4fb;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:18px 14px 48px}.brand{text-align:center;padding:16px 8px 20px}.crest{font-size:38px}.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:11px;font-weight:800}.brand h1{font-family:Georgia,serif;font-size:clamp(32px,8vw,48px);margin:8px 0 4px}.brand p,.muted{color:var(--muted);margin-top:0}
+.card{background:linear-gradient(145deg,#24202e,#191621);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 14px 40px #0004}.card h2{font-family:Georgia,serif;margin:0 0 8px;font-size:clamp(22px,6vw,29px)}
+label{display:block;font-size:14px;color:#d8d0df;margin:12px 0 6px}input,select{width:100%;padding:14px;border-radius:11px;border:1px solid #51475d;background:#100e16;color:white;font-size:17px}
+button{width:100%;;padding:14px;border:0;border-radius:11px;background:var(--gold);color:#201829;font-size:16px;font-weight:800;margin-top:10px;cursor:pointer}button.secondary{background:#373040;color:white;border:1px solid #5b5065}button.danger{background:#743747;color:white}button:disabled{opacity:.5;cursor:wait}
+.hidden{display:none!important}.status{padding:12px;border-radius:11px;background:#121019;border:1px solid var(--line);margin:10px 0}.code{font-size:clamp(28px,9vw,42px);letter-spacing:.18em;color:var(--gold);font-weight:900;text-align:center;overflow-wrap:anywhere}
+.players{list-style:none;padding:0;margin:10px 0}.players li{padding:11px 3px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}.pill{font-size:11px;color:var(--gold);border:1px solid #806a40;border-radius:99px;padding:3px 8px;white-space:nowrap}
+.role{font-family:Georgia,serif;font-size:clamp(32px,9vw,42px);text-align:center;margin:10px 0}.role.traitor{color:#ff7c86}.role.faithful{color:#8cdbb5}
+.assignment,.clue{background:#100e16;border:1px solid var(--line);padding:14px;border-radius:12px;line-height:1.55}.clue{border-color:#806a40;color:#f4dfad;font-size:19px;margin:10px 0}
+.notice{color:#f2d9a5;font-size:13px}.footer{text-align:center;color:#82798d;font-size:12px;margin-top:25px}.error{color:#ff9ba3;background:#3b1e28;border:1px solid #743747;padding:11px;border-radius:11px;margin:10px 0}.success{color:#a9e4c8}.small{font-size:13px}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}.topline button{width:auto;padding:8px 11px;margin:0;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{background:#100e16;border:1px solid var(--line);border-radius:11px;padding:10px;text-align:center}.stat b{display:block;color:var(--gold);font-size:21px}.phase{color:var(--gold);font-weight:900;text-transform:uppercase;letter-spacing:.12em;font-size:12px}.mission-result{padding:14px;border-radius:11px;margin-top:10px;background:#12251e;border:1px solid #397d63;color:#a9e4c8;line-height:1.5}.mission-result.failed{background:#351c25;border-color:#8d4050;color:#ffb1b8}.mission-result ol{padding-left:22px}.mission-result li{margin:7px 0}.section-title{font-family:Georgia,serif;font-size:22px;margin:0 0 8px}.player-option{display:flex;gap:9px;align-items:center;background:#100e16;border:1px solid var(--line);padding:10px;border-radius:10px;margin:7px 0}.player-option input{width:auto}
+</style></head>
+<body><main class="wrap">
+<header class="brand"><div class="crest">♜</div><div class="eyebrow">A game of secrets and suspicion</div><h1>Castle of Lies</h1><p>One Night of the Traitors</p></header>
+<div id="message" aria-live="polite"></div>
+<section id="home">
+ <div id="resumeCard" class="card hidden"><h2>Continue your game</h2><p class="muted">A saved player session was found on this phone.</p><button id="resumeBtn">Resume saved game</button><button id="forgetBtn" class="secondary">Forget session on this phone</button></div>
+ <div class="card"><h2>Create a new game</h2><p class="muted">You are the organiser and a player. Your own role stays private.</p><label>Your player name</label><input id="hostName" maxlength="30" placeholder="Enter your name"><button id="createBtn">Create game</button></div>
+ <div class="card"><h2>Join a game</h2><label>Joining code</label><input id="joinCode" maxlength="6" placeholder="e.g. A7K92Q"><label>Your player name</label><input id="joinName" maxlength="30" placeholder="Enter your name"><button class="secondary" id="joinBtn">Join game</button></div>
+</section>
+<section id="lobby" class="hidden"><div class="card"><div class="topline"><h2>Waiting room</h2><button class="secondary" id="leaveLobbyBtn">Leave</button></div><p class="muted">Everyone joins on their own phone.</p><div class="code" id="gameCode"></div><div class="status"><div class="topline"><span>Players joined</span><strong id="playerCount">0 / 24</strong></div><ul class="players" id="playerList"></ul></div><p class="notice">4–24 players. The organiser is also playing. Roles are dealt privately.</p><button id="startBtn" class="hidden">Start game &amp; deal roles</button><p id="waitingText" class="muted small">Waiting for the organiser…</p><button class="secondary" id="refreshBtn">Refresh players</button></div></section>
+<section id="game" class="hidden">
+ <div class="card"><div class="topline"><span class="pill" id="privateTag">YOUR PRIVATE SCREEN</span><button class="secondary" id="gameRefresh">Refresh</button></div><div class="phase" id="phaseLabel"></div><h2 id="gameTitle">The castle game is underway</h2><div class="role" id="roleText"></div><div id="roleAssignment" class="assignment"></div><p class="notice">Never show your private role or assignment to another player.</p><div class="grid" id="myStats"></div></div>
+ <div class="card"><h2 class="section-title">The castle</h2><ul class="players" id="scoreboard"></ul></div>
+ <div id="missionPanel" class="card hidden"><h2 id="missionTitle">Mission</h2><p class="muted" id="missionDescription"></p><p class="small muted">Your private clue</p><div class="clue" id="missionClue"></div><p class="small muted" id="missionProgress"></p><p class="small muted">Solve your assigned challenge. Each player submits one private single-digit answer; your challenge stays the same until the mission ends.</p><label>Answer (one digit)</label><input id="missionCode" inputmode="numeric" maxlength="1" placeholder="Enter answer"><button id="missionSubmit">Submit my answer</button><div id="missionFeedback" aria-live="polite"></div><button id="continueMissionBtn" class="hidden">Close mission and begin the round table</button></div>
+ <div id="traitorPanel" class="card hidden"><h2 class="section-title">Traitor's private orders</h2><div id="taskText" class="assignment"></div><p class="small muted" id="taskStatus"></p><button id="completeTaskBtn">Mark assignment complete</button><div id="nextTask" class="assignment hidden"></div><label id="victimLabel" class="hidden">Choose your murder target</label><select id="victimSelect" class="hidden"></select><button id="murderBtn" class="danger hidden">Submit secret murder choice</button></div>
+ <div id="phasePanel" class="card hidden"><h2 class="section-title" id="phaseHeading">Game stage</h2><p class="muted" id="phaseDescription"></p><div id="phaseControls"></div><div id="phaseFeedback" aria-live="polite"></div></div>
+ <div id="awardPanel" class="card hidden"><h2 class="section-title">Mission rewards</h2><p class="muted small">The organiser can award the best performer (who may inspect and share a Traitor assignment) and a shield.</p><div id="awardControls"></div><div id="inspectResult"></div></div>
+ <div id="revealPanel" class="card hidden"><h2 class="section-title">The final reveal</h2><div id="revealContent"></div></div>
+</section><div class="footer">Private player sessions · 4–24 players · Keep your role secret</div></main>
+<script>
+const SUPABASE_URL="https://lyhswqhbghgmsfjmxbia.supabase.co",SUPABASE_KEY="sb_publishable_BCdQUbD5-pFwRJgcFW15dw_kQOm7BRN",API=SUPABASE_URL+"/functions/v1/castle-game";
+const $=id=>document.getElementById(id);let session=null,poll=null,lobbyPoll=null,busy=false,lastMissionKey="",lastPhase="";
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function msg(t="",type=""){ $("message").innerHTML=t?`<div class="${type==="error"?"error":"status"}">${esc(t)}</div>`:"";}
+function show(w){["home","lobby","game"].forEach(x=>$(x).classList.toggle("hidden",x!==w));}
+function stopTimers(){clearInterval(poll);clearInterval(lobbyPoll);poll=lobbyPoll=null;}
+function saveSession(s){session=s;localStorage.setItem("castle_session",JSON.stringify(s));$("resumeCard").classList.remove("hidden");}
+async function call(action,extra={}){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY},body:JSON.stringify({action,...extra})});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw Error(d.error||"The game server could not complete that request.");return d;}
+async function createGame(){try{msg("Creating game…");let name=$("hostName").value.trim();if(!name)throw Error("Enter your name.");let d=await call("create",{name});saveSession({game_id:d.game.id,token:d.token,player:d.player});await loadLobby()}catch(e){msg(e.message,"error")}}
+async function joinGame(){try{msg("Joining…");let code=$("joinCode").value.trim(),name=$("joinName").value.trim();if(!code||!name)throw Error("Enter the code and your name.");let d=await call("join",{code,name});saveSession({game_id:d.game.id,token:d.token,player:d.player});await loadLobby()}catch(e){msg(e.message,"error")}}
+async function loadLobby(){if(!session)return;try{let d=await call("lobby",session);if(d.game.status!=="lobby"){await loadGame();return}$("gameCode").textContent=d.game.join_code;$("playerCount").textContent=`${d.players.length} / 24`;$("playerList").innerHTML=d.players.map(p=>`<li>${esc(p.display_name)} ${p.id===session.player.id?"(you)":""}${p.is_host?'<span class="pill">Organiser</span>':""}</li>`).join("");$("startBtn").classList.toggle("hidden",!session.player.is_host);$("waitingText").classList.toggle("hidden",!!session.player.is_host);show("lobby");msg("");if(!lobbyPoll)lobbyPoll=setInterval(()=>{if(!$("lobby").classList.contains("hidden"))loadLobby()},5000)}catch(e){msg(e.message,"error")}}
+async function startGame(){try{await call("start",session);await loadGame()}catch(e){msg(e.message,"error")}}
+function renderMission(d){if(!d.day_number||!d.mission)return;let key=session.game_id+":"+d.day_number;if(key!==lastMissionKey){$("missionCode").value="";lastMissionKey=key}const clueKey="castle_mission_clue:"+session.game_id+":"+session.player.id+":"+d.day_number;let fixedClue=null;try{fixedClue=localStorage.getItem(clueKey);if(!fixedClue&&d.clue){localStorage.setItem(clueKey,d.clue);fixedClue=d.clue}}catch(e){}const stableClue=fixedClue||d.clue||"Your clue is not available.";$("missionTitle").textContent=`Mission ${d.day_number} — ${d.mission.title}`;$("missionDescription").textContent=d.mission.description||"";$("missionClue").textContent=stableClue;$("missionProgress").textContent=d.outcome?"Mission result is ready":`Challenge ${d.challenge_number||""} · ${d.submitted_count} of ${d.player_count} players submitted`;$("missionCode").disabled=!!d.submitted||!!d.outcome;$("missionSubmit").classList.toggle("hidden",!!d.submitted||!!d.outcome);$("missionFeedback").innerHTML=d.outcome?`<div class="mission-result ${d.outcome.success?"":"failed"}"><b>${d.outcome.success?"Mission succeeded":"Mission failed"}</b><p>${d.outcome.success?"Gold awarded: "+Number(d.outcome.reward_gold||0):"No gold awarded"}</p><p>Correct code: <b>${esc(d.outcome.correct_code||"----")}</b></p><ol>${(d.outcome.digit_explanations||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:d.submitted?'<div class="status success">Your answer is locked in. Waiting for the others.</div>':"";$("continueMissionBtn").classList.toggle("hidden",!(d.outcome&&session.player.is_host));$("missionPanel").classList.remove("hidden");}
+function playersHtml(d){return d.players.map(p=>{let s=p.state||{};return `<li><span>${esc(p.display_name)} ${p.id===session.player.id?"(you)":""} ${p.is_eliminated?'<span class="pill">Eliminated</span>':""}</span><span class="small">${Number(s.gold||0)} gold · ${Number(s.vote_tokens||0)} votes ${s.has_shield?"· 🛡":""}</span></li>`}).join("")}
+function targetOptions(d,exclude){return d.players.filter(p=>!p.is_eliminated&&p.id!==exclude).map(p=>`<option value="${p.id}">${esc(p.display_name)}</option>`).join("")}
+function saveNightDecoy(patch){const g=window.__castleCurrentGame||{};const key='castle_night_decoy:'+session.game_id+':'+session.player.id+':'+(g.day_number||1);let old={messages:[],first:null,confirmed:null};try{old=JSON.parse(localStorage.getItem(key)||'null')||old}catch(e){}localStorage.setItem(key,JSON.stringify({...old,...patch}));}
+function renderPhase(d){let g=d.game,u=d.you;window.__castleCurrentGame=g;let host=session.player.is_host,phase=g.phase; $("phaseLabel").textContent=`Day ${g.day_number||1} · ${phase.replace("_"," ")}`;$("phasePanel").classList.toggle("hidden",!["night","round_table","finale","reveal"].includes(phase));$("phaseHeading").textContent=phase==="night"?"The Traitors' night":phase==="round_table"?"Round table":phase==="finale"?`Finale — secret vote ${g.finale_round||1}`:"The reveal";$("phaseDescription").textContent=phase==="night"?"The Traitors complete their secret assignments and choose a player to murder.":phase==="round_table"?"Discuss suspicions, then cast one secret vote. The player with the most votes loses one vote token.":"The remaining players vote in secret until one remains or the vote box is empty.";
+let c="";
+if(phase==="night"){
+ const started=(d.events||[]).find(e=>e.event_type==="night_started"&&Number(e.public_payload?.day_number)===Number(g.day_number));
+ const duration=60;
+ const timerStarted=!!started;
+ const elapsed=timerStarted?Math.max(0,Math.floor((Date.now()-Date.parse(started.created_at||g.phase_started_at||new Date().toISOString()))/1000)):0;
+ const remaining=timerStarted?Math.max(0,duration-elapsed):duration;
+ const nightResult=(d.events||[]).find(e=>e.event_type==="night_resolved"&&Number(e.public_payload?.day_number)===Number(g.day_number));
+ c+='<div class="mission-result"><b>Night activity</b><p id="nightCountdown" style="font-size:1.5rem;font-weight:700">'+(timerStarted?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+' remaining':'Waiting for organiser')+'</p><p>'+(timerStarted?'Keep your phone on this screen until the night ends.':'The organiser will start the 60-second night for everyone.')+'</p></div>';
+ if(!timerStarted){if(host)c+='<button id="startNight">Start 60-second night</button>';else c+='<p class="small muted">Waiting for the organiser to start the night.</p>';}
+ else if(nightResult){const out=nightResult.public_payload||{},victim=(d.players||[]).find(p=>p.id===out.victim_player_id);c+='<div class="mission-result"><b>Night result</b>';if(!out.victim_player_id)c+='<p>Nobody was murdered tonight.</p>';else if(out.shielded)c+='<p>'+esc(victim?.display_name||"The chosen player")+' was protected by a shield. Nobody was murdered.</p>';else c+='<p>'+esc(victim?.display_name||"A player")+' was murdered and is now out of the game.</p>';c+='</div>';if(host)c+='<button class="secondary" id="nextStage">'+(g.day_number<4?"Begin next mission":"Begin the finale")+'</button>';
+ }else if(timerStarted){
+   const realRoom=d.night_room?.eligible?d.night_room:null;
+   const decoyKey='castle_night_decoy:'+session.game_id+':'+session.player.id+':'+g.day_number;
+   let decoy={messages:[],first:null,confirmed:null};
+   try{decoy=JSON.parse(localStorage.getItem(decoyKey)||'null')||decoy}catch(e){}
+   const targets=realRoom?realRoom.targets:d.players.filter(p=>!p.is_eliminated&&p.id!==u.id).map(p=>({id:p.id,display_name:p.display_name}));
+   const first=realRoom?.my_choice?.initial_target_player_id||decoy.first;
+   const agreed=realRoom?.my_choice?.agreed_target_player_id||decoy.confirmed;
+   const messages=realRoom?(realRoom.chat_messages||[]):decoy.messages;
+   const targetName=id=>targets.find(p=>p.id===id)?.display_name||"Not chosen";
+   c+='<div class="card" style="margin-top:12px"><h3>Night discussion</h3><p>Discuss your choice privately and select a player. Keep using your phone until the night ends.</p><div id="traitorChat" style="max-height:190px;overflow:auto;padding:8px;border:1px solid #8885;border-radius:8px">';
+   if(!messages.length)c+='<p class="small muted">The discussion is open. Send your message here.</p>';
+   for(const m of messages)c+='<p><b>'+esc(m.display_name||'You')+':</b> '+esc(m.message)+'</p>';
+   c+='</div>';
+   if(remaining>20)c+='<div style="display:flex;gap:8px;margin-top:10px"><input id="traitorChatInput" maxlength="500" placeholder="Write a message" style="flex:1"><button id="traitorChatSend">Send</button></div>';
+   else c+='<p class="small muted">Discussion closed. Use the final 20 seconds to confirm your selection.</p>';
+   if(!first)c+='<label for="nightInitialTarget">Your first choice</label><select id="nightInitialTarget">'+targets.map(p=>'<option value="'+p.id+'">'+esc(p.display_name)+'</option>').join('')+'</select><button id="nightChoose" '+(!targets.length?'disabled':'')+'>Save my choice</button>';
+   else c+='<p>Your first choice: <b>'+esc(targetName(first))+'</b></p>';
+   if(remaining<=20){c+='<label for="nightAgreeTarget">Confirm your final selection</label><select id="nightAgreeTarget">'+targets.map(p=>'<option value="'+p.id+'" '+(p.id===agreed?'selected':'')+'>'+esc(p.display_name)+'</option>').join('')+'</select><button id="nightAgree" '+(!targets.length?'disabled':'')+'>Confirm selection</button>';if(agreed)c+='<p class="success">Your confirmation is saved.</p>';}
+   c+='</div>';
+   if(host&&remaining===0)c+='<button id="resolveNight">Resolve the night</button>';
+   else if(host)c+='<p class="small muted">The organiser can resolve the night when the countdown reaches zero.</p>';
+ }
+}
+if(phase==="round_table"){
+ const resolvedVote=(d.events||[]).find(e=>e.event_type==="vote_resolved"&&Number(e.public_payload?.round)===Number(g.day_number));
+ if(resolvedVote){const result=resolvedVote.public_payload||{},names=new Map(d.players.map(p=>[p.id,p.display_name])),tally=Object.entries(result.tally||{}).sort((a,b)=>Number(b[1])-Number(a[1])),losses=result.token_losses||[];c+='<div class="mission-result"><b>Banishment vote result</b><p>The vote has been counted. Here is how everyone voted:</p><ol>';for(const [id,count] of tally)c+=`<li>${esc(names.get(id)||"Player")} — ${Number(count)} ${Number(count)===1?"vote":"votes"}</li>`;c+='</ol>';if(losses.length){c+='<p><b>Vote-token loss:</b></p><ul>';for(const loss of losses)c+=`<li>${esc(names.get(loss.player_id)||"Player")} lost 1 token and now has ${Number(loss.remaining)} remaining.</li>`;c+='</ul>';}else c+='<p>No player lost a vote token.</p>';if(result.tied_player_ids?.length)c+='<p>The highest vote was tied.</p>';c+='</div>';if(host)c+='<button class="secondary" id="nextStage">Begin the night</button>';}else{if(!u.is_eliminated&&Number(d.players.find(p=>p.id===u.id)?.state?.vote_tokens||0)>0&&!u.has_voted)c+=`<label>Vote to banish a player</label><select id="voteTarget">${targetOptions(d,u.id)}</select><button id="castVote">Cast secret vote</button>`;if(u.has_voted)c+='<p class="success">Your vote is recorded.</p>';if(host)c+='<button id="resolveVote">Resolve banishment vote</button>';}
+}
+if(phase==="finale"){if(!u.is_eliminated&&!u.has_voted)c+=`<label>Choose who to eliminate</label><select id="voteTarget">${targetOptions(d,u.id)}</select><button id="castFinalVote">Cast secret finale vote</button>`;if(u.has_voted)c+='<p class="success">Your finale vote is recorded.</p>';if(host)c+='<button id="resolveFinalVote">Resolve this finale vote</button>';}
+if(phase==="reveal"&&host)c+='<button id="finalReveal">Reveal every role and the winner</button>';
+$("phaseControls").innerHTML=c;const voteSelect=$("voteTarget");if(voteSelect){const voteKey="castle_vote_target:"+(session?.game_id||"")+":"+(session?.player?.id||"")+":"+phase+":"+(g.day_number||1)+":"+(g.finale_round||0);let savedTarget="";try{savedTarget=localStorage.getItem(voteKey)||"";}catch(e){}if(savedTarget&&Array.from(voteSelect.options).some(o=>o.value===savedTarget))voteSelect.value=savedTarget;voteSelect.addEventListener("change",()=>{try{localStorage.setItem(voteKey,voteSelect.value)}catch(e){}});}
+$("phaseFeedback").innerHTML="";if($("startNight"))$("startNight").onclick=()=>act("start_night");if($("resolveNight"))$("resolveNight").onclick=()=>act("resolve_night");if($("nightChoose"))$("nightChoose").onclick=()=>{const target=$("nightInitialTarget").value;if(d.night_room?.eligible)act("night_choose",{target_player_id:target});else{saveNightDecoy({first:target});loadGame();}};if($("nightAgree"))$("nightAgree").onclick=()=>{const target=$("nightAgreeTarget").value;if(d.night_room?.eligible)act("night_agree",{target_player_id:target});else{saveNightDecoy({confirmed:target});loadGame();}};if($("traitorChatSend"))$("traitorChatSend").onclick=()=>{const message=$("traitorChatInput").value.trim();if(!message)return;if(d.night_room?.eligible)act("night_chat_send",{message});else{let old={messages:[]};try{old=JSON.parse(localStorage.getItem('castle_night_decoy:'+session.game_id+':'+session.player.id+':'+g.day_number)||'null')||old}catch(e){}old.messages.push({display_name:'You',message});saveNightDecoy({messages:old.messages});loadGame();}};if($("castVote"))$("castVote").onclick=()=>act("vote_submit",{target_player_id:$("voteTarget").value});if($("castFinalVote"))$("castFinalVote").onclick=()=>act("final_vote",{target_player_id:$("voteTarget").value});if($("resolveVote"))$("resolveVote").onclick=()=>act("resolve_vote");if($("resolveFinalVote"))$("resolveFinalVote").onclick=()=>act("resolve_final_vote");if($("nextStage"))$("nextStage").onclick=()=>act("host_phase",{phase:phase==="round_table"?"night":(g.day_number<4?"mission":"finale")});if($("finalReveal"))$("finalReveal").onclick=()=>act("final_reveal");}
+function renderTraitor(d){let traitor=d.you.role==="traitor",g=d.game;$("traitorPanel").classList.toggle("hidden",!traitor||g.phase!=="mission");if(!traitor||g.phase!=="mission")return;$("taskText").textContent=d.you.assignment||"Your private assignment is not available."; $("taskStatus").textContent=d.you.assignment_completed?"Assignment complete.": "Complete this assignment before submitting a murder choice.";$("completeTaskBtn").classList.toggle("hidden",d.you.assignment_completed||!["mission","night"].includes(g.phase));$("completeTaskBtn").onclick=()=>act("assignment_complete");$("nextTask").classList.toggle("hidden",!d.you.next_assignment);if(d.you.next_assignment)$("nextTask").textContent="Tomorrow's assignment (read before murder): "+d.you.next_assignment;let canMurder=g.phase==="night"&&d.you.assignment_completed;$("victimLabel").classList.toggle("hidden",!canMurder);$("victimSelect").classList.toggle("hidden",!canMurder);$("murderBtn").classList.toggle("hidden",!canMurder);let victimSelect=$("victimSelect"),selectedVictim=victimSelect.value;victimSelect.innerHTML=targetOptions(d,d.you.id);if(selectedVictim&&Array.from(victimSelect.options).some(o=>o.value===selectedVictim))victimSelect.value=selectedVictim;$("murderBtn").onclick=()=>act("night_murder",{victim_player_id:$("victimSelect").value});}
+let inspectedAssignmentText=null,inspectedAssignmentDay=null;
+function renderAwards(d){
+ let host=session.player.is_host,available=["mission","night"].includes(d.game.phase);
+ let hasBest=d.awards.some(a=>a.day_number===d.game.day_number&&a.player_id===d.you.id&&a.award_type==="best_performer");
+ $("awardPanel").classList.toggle("hidden",!(host&&available)&&!hasBest);
+ if(host&&available){
+  let options=d.players.filter(p=>!p.is_eliminated).map(p=>"<option value=\""+p.id+"\">"+esc(p.display_name)+"</option>").join("");
+  $("awardControls").innerHTML="<label>Choose a player</label><select id=\"awardPlayer\">"+options+"</select><button id=\"bestAward\">Award best performer</button><button class=\"secondary\" id=\"shieldAward\">Award a shield</button>";
+  $("bestAward").onclick=()=>act("award_best_performer",{player_id:$("awardPlayer").value});
+  $("shieldAward").onclick=()=>act("award_shield",{player_id:$("awardPlayer").value});
+ }else $("awardControls").innerHTML="";
+ if(hasBest){
+  if(inspectedAssignmentDay!==d.game.day_number){inspectedAssignmentText=null;inspectedAssignmentDay=d.game.day_number;}
+  $("inspectResult").innerHTML=inspectedAssignmentText?("<div class=\"assignment\">"+esc(inspectedAssignmentText)+"</div><p class=\"notice\">You may share this information with the group.</p>"):"<button class=\"secondary\" id=\"inspectTask\">Inspect a Traitor assignment</button><p class=\"small muted\">You may share what you discover verbally with the group.</p>";
+  let btn=$("inspectTask");
+  if(btn)btn.onclick=async()=>{btn.disabled=true;try{let x=await call("inspect_traitor_assignment",session);inspectedAssignmentText=x.assignment;renderAwards(d)}catch(e){btn.disabled=false;$("phaseFeedback").innerHTML="<div class=\"error\">"+esc(e.message)+"</div>"}};
+ }else $("inspectResult").innerHTML="";
+}
+function renderReveal(d){let ev=d.events.find(e=>e.event_type==="final_reveal");$("revealPanel").classList.toggle("hidden",!ev);if(!ev)return;let p=ev.public_payload;$("revealContent").innerHTML=`<h2>${p.winner==="traitors"?"The Traitors win!":"The Faithful win!"}</h2><ul class="players">${p.players.map(x=>`<li><span>${esc(x.player_name)}</span><span class="pill">${esc(x.role)}${x.is_eliminated?" · eliminated":""}</span></li>`).join("")}</ul>`;}
+async function refreshGame(){if(!session||busy||$("game").classList.contains("hidden"))return;busy=true;try{let d=await call("game_state",session);$("phaseLabel").textContent=`Day ${d.game.day_number} · ${d.game.phase}`;$("privateTag").textContent=session.player.is_host?"ORGANISER & PLAYER":"YOUR PRIVATE SCREEN";$("gameTitle").textContent=d.game.title||"The castle game";$("roleText").textContent=d.you.role==="traitor"?"TRAITOR":"FAITHFUL";$("roleText").className="role "+(d.you.role||"");$("roleAssignment").textContent=d.you.role==="traitor"?(d.you.assignment||"Your secret orders appear here."):"You are Faithful. You have no secret assignment. Work with the group to complete missions and identify the Traitors.";$("myStats").innerHTML=`<div class="stat"><b>${Number(d.players.find(p=>p.id===d.you.id)?.state?.gold||0)}</b><span class="small">Gold</span></div><div class="stat"><b>${Number(d.players.find(p=>p.id===d.you.id)?.state?.vote_tokens||0)}</b><span class="small">Vote tokens</span></div><div class="stat"><b>${d.players.find(p=>p.id===d.you.id)?.state?.has_shield?"Yes":"No"}</b><span class="small">Shield</span></div><div class="stat"><b>${d.you.is_eliminated?"Out":"Alive"}</b><span class="small">Status</span></div>`;$("scoreboard").innerHTML=playersHtml(d);renderTraitor(d);renderPhase(d);renderAwards(d);renderReveal(d);
+if(d.game.phase==="mission"){let m=await call("mission_info",session);renderMission(m)}else $("missionPanel").classList.add("hidden");
+if(d.game.phase==="reveal"&&!d.events.some(e=>e.event_type==="final_reveal"))$("revealPanel").classList.remove("hidden");
+}catch(e){$("phaseFeedback").innerHTML=`<div class="error">${esc(e.message)}</div>`}finally{busy=false}}
+async function act(action,extra={}){try{await call(action,{...session,...extra});await refreshGame()}catch(e){$("phaseFeedback").innerHTML=`<div class="error">${esc(e.message)}</div>`}}
+async function submitMission(){
+  const input=$("missionCode");
+  const answer=String(input.value??"").trim();
+  if(!/^[0-9]$/.test(answer)){
+    $("missionFeedback").innerHTML='<div class="error">Please enter one number from 0 to 9.</div>';
+    input.focus();
+    return;
+  }
+  const button=$("missionSubmit");
+  button.disabled=true;
+  button.textContent="Submitting…";
+  try{
+    if(!session?.game_id||!session?.token)throw Error("Your saved player session is missing. Refresh the game and try again.");
+    // Send both accepted answer fields explicitly so the API receives the digit as text.
+    await call("mission_submit",{game_id:session.game_id,token:session.token,answer:answer,code:answer});
+    input.value="";
+    await refreshGame();
+  }catch(e){
+    $("missionFeedback").innerHTML=`<div class="error">${esc(e.message)}</div>`;
+  }finally{
+    button.disabled=false;
+    button.textContent="Submit my answer";
+  }
+}
+async function loadGame(){try{await call("my_assignment",session);show("game");msg("");await refreshGame();if(poll)clearInterval(poll);poll=setInterval(refreshGame,3000);if(lobbyPoll)clearInterval(lobbyPoll)}catch(e){msg(e.message,"error")}}
+async function resume(){try{session=JSON.parse(localStorage.getItem("castle_session"));await loadLobby()}catch(e){forget()}}
+function forget(){stopTimers();session=null;localStorage.removeItem("castle_session");$("resumeCard").classList.add("hidden");show("home");msg("")}
+function leave(){if(confirm("Leave this game on this phone?"))forget()}
+$("createBtn").onclick=createGame;$("joinBtn").onclick=joinGame;$("resumeBtn").onclick=resume;$("forgetBtn").onclick=forget;$("startBtn").onclick=startGame;$("refreshBtn").onclick=loadLobby;$("gameRefresh").onclick=refreshGame;$("missionSubmit").onclick=submitMission;$("continueMissionBtn").onclick=()=>act("mission_advance");$("leaveLobbyBtn").onclick=leave;
+$("missionCode").addEventListener("input",e=>e.target.value=e.target.value.replace(/[^0-9]/g,"").slice(0,1));$("joinCode").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,""));
+(()=>{try{if(localStorage.getItem("castle_session"))$("resumeCard").classList.remove("hidden")}catch(e){}show("home")})();
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=43").catch(()=>{}));
+</script></body></html>
