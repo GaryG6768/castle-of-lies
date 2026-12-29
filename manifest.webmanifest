@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Castle of Lies",
+  "short_name": "Castle Lies",
+  "description": "The Traitor Game — play Castle of Lies with your group.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#100e16",
+  "theme_color": "#17131f",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
