@@ -1,1 +1,13 @@
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#302338"/><stop offset="1" stop-color="#100e16"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe7a1"/><stop offset="1" stop-color="#b77b27"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="100" fill="url(#g)"/>
+  <path d="M74 190V112l65 35 42-76 75 49 75-49 42 76 65-35v78l-47 18v174H121V208z" fill="#17131f" stroke="url(#gold)" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M160 224h192v154H160z" fill="#211a27" stroke="url(#gold)" stroke-width="8"/>
+  <text x="256" y="285" text-anchor="middle" font-family="Georgia,serif" font-size="48" font-weight="bold" fill="url(#gold)">CASTLE</text>
+  <text x="256" y="337" text-anchor="middle" font-family="Georgia,serif" font-size="48" font-weight="bold" fill="url(#gold)">OF LIES</text>
+  <path d="M256 386l-42 24 8-48h68l8 48z" fill="#8e171c" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M244 374l-12-13 19 3 5-18 8 18 18-3-13 13 4 17-17-9-16 9z" fill="#17131f"/>
+</svg>
