@@ -114,7 +114,7 @@ if(phase==="finale"){
  if(thisResult&&thisResult.public_payload?.eliminated_player_id){
    const eliminated=d.players.find(p=>p.id===thisResult.public_payload.eliminated_player_id);
    if(eliminated)c+=`<div class="mission-result"><b>${esc(eliminated.display_name)} has been eliminated.</b><p>All surviving players keep their vote tokens for the next round.</p></div>`;
-   if(!u.is_eliminated&&!u.has_final_decided)c+='<label style="display:flex;align-items:center;gap:12px;margin:16px 0"><input type="checkbox" id="endGameNow" style="width:22px;height:22px"> I am happy to end the game now and reveal the roles</label><p class="small muted">If most surviving players choose to end, the game finishes. Otherwise, another vote begins.</p><button id="submitFinaleDecision">Submit my decision</button>';
+   if(!u.is_eliminated&&!u.has_final_decided)c+='<label style="display:flex;align-items:center;gap:12px;margin:16px 0"><input type="checkbox" id="endGameNow" style="width:22px;height:22px"> I am happy to end the game now and reveal the roles</label><p class="small muted">The game ends only if every surviving player agrees to end. If even one player chooses to continue, everyone votes again.</p><button id="submitFinaleDecision">Submit my decision</button>';
    else if(u.has_final_decided)c+='<button type="button" disabled class="secondary">Your decision is recorded ✓</button>';
  }else{
    const candidates=d.players.filter(p=>!p.is_eliminated&&p.id!==u.id&&(!tieIds.length||tieIds.includes(p.id)));
