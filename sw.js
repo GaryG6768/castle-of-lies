@@ -1,5 +1,5 @@
-const CACHE_NAME = "castle-of-lies-v40";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "castle-of-lies-v41";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./castle-of-lies-icon-exact(1).png"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
