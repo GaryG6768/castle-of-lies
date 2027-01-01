@@ -155,9 +155,12 @@ if(phase==="finale"){
  }
 }
 if(phase==="reveal"){
- if(!u.is_eliminated&&!u.declared_role)c+='<label>Declare your role</label><select id="declareRole"><option value="">Choose Faithful or Traitor</option><option value="faithful">Faithful</option><option value="traitor">Traitor</option></select><button id="submitRoleDeclaration">Submit my declaration</button>';
- else if(!u.is_eliminated&&u.declared_role)c+=`<p class="success">Your declaration is recorded: <b>${esc(u.declared_role)}</b></p>`;
- if(host)c+='<button id="finalReveal">Reveal the true roles and winner</button>';
+  const finalVote=(d.events||[]).find(e=>e.event_type==="final_vote_resolved"&&Number(e.public_payload?.round)===Number(g.finale_round||1));
+  const banished=finalVote?.public_payload?.eliminated_player_id?d.players.find(p=>p.id===finalVote.public_payload.eliminated_player_id):null;
+  if(banished)c+=`<div class="mission-result"><b>${esc(banished.display_name)} was banished in the final vote.</b></div>`;
+  if(!u.is_eliminated&&!u.declared_role)c+='<label>Declare your role</label><select id="declareRole"><option value="">Choose Faithful or Traitor</option><option value="faithful">Faithful</option><option value="traitor">Traitor</option></select><button id="submitRoleDeclaration">Submit my declaration</button>';
+  else if(!u.is_eliminated&&u.declared_role)c+=`<p class="success">Your declaration is recorded: <b>${esc(u.declared_role)}</b></p>`;
+  if(host)c+='<button id="finalReveal">Reveal the true roles and winner</button>';
 }
 
 $("phaseControls").innerHTML=c;const voteSelect=$("voteTarget");if(voteSelect){const voteKey="castle_vote_target:"+(session?.game_id||"")+":"+(session?.player?.id||"")+":"+phase+":"+(g.day_number||1)+":"+(g.finale_round||0);let savedTarget="";try{savedTarget=localStorage.getItem(voteKey)||"";}catch(e){}if(savedTarget&&Array.from(voteSelect.options).some(o=>o.value===savedTarget))voteSelect.value=savedTarget;voteSelect.addEventListener("change",()=>{try{localStorage.setItem(voteKey,voteSelect.value)}catch(e){}});}
