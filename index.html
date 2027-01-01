@@ -138,7 +138,7 @@ if(phase==="finale"){
  const thisResult=(d.events||[]).find(e=>e.event_type==="final_vote_resolved"&&Number(e.public_payload?.round)===round);
  const lastResult=(d.events||[]).find(e=>e.event_type==="final_vote_resolved"&&Number(e.public_payload?.round)===round-1);
  const tieIds=lastResult?.public_payload?.tied_player_ids||[];
- if(thisResult&&thisResult.public_payload?.eliminated_player_id){
+ if(thisResult){
    const eliminated=d.players.find(p=>p.id===thisResult.public_payload.eliminated_player_id);
    if(eliminated)c+=`<div class="mission-result"><b>${esc(eliminated.display_name)} has been eliminated.</b><p>All surviving players keep their vote tokens for the next round.</p></div>`;
    if(!u.is_eliminated&&!u.has_final_decided)c+='<label style="display:flex;align-items:center;gap:12px;margin:16px 0"><input type="checkbox" id="endGameNow" style="width:22px;height:22px"> I am happy to end the game now and reveal the roles</label><p class="small muted">The game ends only if every surviving player agrees. If anyone chooses to continue, another vote begins.</p><button id="submitFinaleDecision">Submit my decision</button>';
