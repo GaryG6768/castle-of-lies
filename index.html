@@ -175,7 +175,25 @@ function renderAwards(d){
  $("inspectResult").innerHTML="";
 }
 
-function renderReveal(d){let ev=d.events.find(e=>e.event_type==="final_reveal");$("revealPanel").classList.toggle("hidden",!ev);if(!ev)return;let p=ev.public_payload;$("revealContent").innerHTML=`<h2>${p.winner==="traitors"?"The Traitors win!":"The Faithful win!"}</h2><ul class="players">${p.players.map(x=>`<li><span>${esc(x.player_name)}</span><span class="pill">${esc(x.role)}${x.declared_role?" · declared "+esc(x.declared_role):""}${x.is_eliminated?" · eliminated":""}</span></li>`).join("")}</ul>`;}
+function renderReveal(d){
+  let ev=d.events.find(e=>e.event_type==="final_reveal");
+  $("revealPanel").classList.toggle("hidden",!ev);
+  if(!ev)return;
+  let p=ev.public_payload;
+  const winningRole=p.winner==="traitors"?"traitor":"faithful";
+  const winners=p.players.filter(x=>!x.is_eliminated&&x.role===winningRole);
+  $("revealContent").innerHTML=`
+    <h2>${p.winner==="traitors"?"The Traitors win!":"The Faithful win!"}</h2>
+    <h3>WINNER${winners.length===1?"":"S"} </h3>
+    <ul class="players">
+      ${winners.map(x=>`<li><b>${esc(x.player_name)}</b><span class="pill">${Number(x.gold_awarded||0)} gold</span></li>`).join("")}
+    </ul>
+    <p><b>Total gold pot: ${Number(p.gold_pot||0)}</b></p>
+    <h3>All player roles</h3>
+    <ul class="players">
+      ${p.players.map(x=>`<li><span>${esc(x.player_name)}</span><span class="pill">${esc(x.role)}${x.is_eliminated?" · eliminated":""}</span></li>`).join("")}
+    </ul>`;
+}
 function castleDraftKey(){return 'castle_drafts:'+((session&&session.game_id)||'nogame')+':'+((session&&session.player&&session.player.id)||'noplayer');}
 function captureCastleDrafts(){const out={};document.querySelectorAll('#game input, #game textarea, #game select').forEach((el,i)=>{if(!el.id&&!el.name)return;const key=el.id||('name:'+el.name+':'+el.type+':'+i);out[key]={value:el.value,checked:!!el.checked,type:el.type,selectionStart:typeof el.selectionStart==='number'?el.selectionStart:null,selectionEnd:typeof el.selectionEnd==='number'?el.selectionEnd:null};});return out;}
 function saveCastleDrafts(){try{localStorage.setItem(castleDraftKey(),JSON.stringify(captureCastleDrafts()));}catch(e){}}
